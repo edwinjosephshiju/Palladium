@@ -1,0 +1,10 @@
+[
+  { "id": "default", "name": "uBlock Origin filters + EasyList + EasyPrivacy", "enabled": true },
+  { "id": "ublock-badware", "name": "Badware risks", "enabled": true },
+  { "id": "adguard-mobile", "name": "AdGuard Mobile Ads", "enabled": true },
+  { "id": "annoyances-cookies", "name": "EasyList/uBO – Cookie Notices", "enabled": true },
+  { "id": "annoyances-overlays", "name": "EasyList/uBO – Overlays", "enabled": true },
+  { "id": "annoyances-widgets", "name": "EasyList/uBO – Social Widgets", "enabled": true },
+  { "id": "annoyances-others", "name": "EasyList/uBO – Other Annoyances", "enabled": true },
+  { "id": "anisuge-custom", "name": "AniSuge Site Shield", "enabled": true }
+]

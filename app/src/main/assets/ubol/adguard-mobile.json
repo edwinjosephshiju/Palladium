@@ -1,0 +1,19 @@
+[
+  { "id": 3001, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||popads.net^" } },
+  { "id": 3002, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||popcash.net^" } },
+  { "id": 3003, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||propellerads.com^" } },
+  { "id": 3004, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||propush.me^" } },
+  { "id": 3005, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||monetag.com^" } },
+  { "id": 3006, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||exoclick.com^" } },
+  { "id": 3007, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||exosrv.com^" } },
+  { "id": 3008, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||adsterra.com^" } },
+  { "id": 3009, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||highperformanceformat.com^" } },
+  { "id": 3010, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||topcreativeformat.com^" } },
+  { "id": 3011, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||clickadu.com^" } },
+  { "id": 3012, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||hilltopads.net^" } },
+  { "id": 3013, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||trafficjunky.net^" } },
+  { "id": 3014, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||realsrv.com^" } },
+  { "id": 3015, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||onclkds.com^" } },
+  { "id": 3016, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||alwingulla.com^" } },
+  { "id": 3017, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||richpush.co^" } }
+]

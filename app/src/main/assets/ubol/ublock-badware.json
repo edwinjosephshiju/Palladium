@@ -1,0 +1,10 @@
+[
+  { "id": 2001, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||coinhive.com^" } },
+  { "id": 2002, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||coin-hive.com^" } },
+  { "id": 2003, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||cryptoloot.pro^" } },
+  { "id": 2004, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||malware-check.disconnect.me^" } },
+  { "id": 2005, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||pushno.com^" } },
+  { "id": 2006, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||pushame.com^" } },
+  { "id": 2007, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||onclickalgo.com^" } },
+  { "id": 2008, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||deloton.com^" } }
+]

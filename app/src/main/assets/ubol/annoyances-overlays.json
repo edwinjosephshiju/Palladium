@@ -1,0 +1,6 @@
+[
+  { "id": 5001, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||fundingchoicesmessages.google.com^" } },
+  { "id": 5002, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||admiral.mgr.consensu.org^" } },
+  { "id": 5003, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||getadmiral.com^" } },
+  { "id": 5004, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||blockthrough.com^" } }
+]

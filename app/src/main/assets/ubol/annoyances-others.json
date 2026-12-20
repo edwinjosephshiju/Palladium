@@ -1,0 +1,6 @@
+[
+  { "id": 7001, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||onesignal.com^" } },
+  { "id": 7002, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||pushengage.com^" } },
+  { "id": 7003, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||izooto.com^" } },
+  { "id": 7004, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||subscribers.com^" } }
+]

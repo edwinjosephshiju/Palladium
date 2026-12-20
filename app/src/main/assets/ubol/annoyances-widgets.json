@@ -1,0 +1,6 @@
+[
+  { "id": 6001, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||platform-api.sharethis.com^" } },
+  { "id": 6002, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||sharethis.com^" } },
+  { "id": 6003, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||addthis.com^" } },
+  { "id": 6004, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||addtoany.com^" } }
+]

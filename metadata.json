@@ -1,0 +1,6 @@
+{
+  "name": "Palladium",
+  "description": "Lightweight dark Figma SDS web app launcher with Android home screen shortcuts, Google account DP sync, uBlock Origin Lite ad blocking, zero text-selection clutter, cache-first launch, and immersive fullscreen video playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

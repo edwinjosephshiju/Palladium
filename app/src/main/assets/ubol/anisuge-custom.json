@@ -1,0 +1,14 @@
+[
+  { "id": 9001, "priority": 100, "action": { "type": "allow" }, "condition": { "requestDomains": ["anisuge.tv", "www.anisuge.tv"], "resourceTypes": ["main_frame", "stylesheet", "image", "font", "xmlhttprequest"] } },
+  { "id": 9002, "priority": 90, "action": { "type": "block" }, "condition": { "urlFilter": "||nekostream.site^" } },
+  { "id": 9003, "priority": 90, "action": { "type": "block" }, "condition": { "urlFilter": "||statlytic.net^" } },
+  { "id": 9004, "priority": 90, "action": { "type": "block" }, "condition": { "urlFilter": "||static.cloudflareinsights.com^" } },
+  { "id": 9005, "priority": 90, "action": { "type": "block" }, "condition": { "urlFilter": "||cloudflareinsights.com^" } },
+  { "id": 9006, "priority": 90, "action": { "type": "block" }, "condition": { "urlFilter": "||platform-api.sharethis.com^" } },
+  { "id": 9007, "priority": 80, "action": { "type": "block" }, "condition": { "urlFilter": "||acscdn.com^" } },
+  { "id": 9008, "priority": 80, "action": { "type": "block" }, "condition": { "urlFilter": "||dtscout.com^" } },
+  { "id": 9009, "priority": 80, "action": { "type": "block" }, "condition": { "urlFilter": "||tsyndicate.com^" } },
+  { "id": 9010, "priority": 80, "action": { "type": "block" }, "condition": { "urlFilter": "||adexchangeclear.com^" } },
+  { "id": 9011, "priority": 80, "action": { "type": "block" }, "condition": { "urlFilter": "||betteradsystem.com^" } },
+  { "id": 9012, "priority": 80, "action": { "type": "block" }, "condition": { "urlFilter": "||whos.amung.us^" } }
+]

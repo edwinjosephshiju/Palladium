@@ -1,0 +1,6 @@
+[
+  { "id": 4001, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||cookielaw.org^" } },
+  { "id": 4002, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||onetrust.com^" } },
+  { "id": 4003, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||cookiebot.com^" } },
+  { "id": 4004, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||quantcast.mgr.consensu.org^" } }
+]

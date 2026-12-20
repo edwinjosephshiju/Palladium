@@ -1,0 +1,22 @@
+[
+  { "id": 1001, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||doubleclick.net^" } },
+  { "id": 1002, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||googlesyndication.com^" } },
+  { "id": 1003, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||googleadservices.com^" } },
+  { "id": 1004, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||google-analytics.com^" } },
+  { "id": 1005, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||googletagmanager.com^" } },
+  { "id": 1006, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||adnxs.com^" } },
+  { "id": 1007, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||rubiconproject.com^" } },
+  { "id": 1008, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||pubmatic.com^" } },
+  { "id": 1009, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||openx.net^" } },
+  { "id": 1010, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||criteo.com^" } },
+  { "id": 1011, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||taboola.com^" } },
+  { "id": 1012, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||outbrain.com^" } },
+  { "id": 1013, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||scorecardresearch.com^" } },
+  { "id": 1014, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||quantserve.com^" } },
+  { "id": 1015, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||amazon-adsystem.com^" } },
+  { "id": 1016, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||yandex.ru/metrika" } },
+  { "id": 1017, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||mc.yandex.ru^" } },
+  { "id": 1018, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||hotjar.com^" } },
+  { "id": 1019, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||clarity.ms^" } },
+  { "id": 1020, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||histats.com^" } }
+]

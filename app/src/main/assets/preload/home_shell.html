@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AniSuge</title>
+  <style>
+    :root {
+      --bg: #161616;
+      --surface: #1B1B1B;
+      --surface-2: #232323;
+      --border: #2D2D2D;
+      --crimson: #E50914;
+      --crimson-bright: #F6212B;
+      --text: #EDEDED;
+      --muted: #7A7A7A;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 16px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--crimson), var(--crimson-bright));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #fff;
+      font-weight: 900;
+    }
+    .brand span {
+      color: var(--crimson-bright);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .pill {
+      height: 28px;
+      width: 58px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    main {
+      padding: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 14px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: var(--crimson);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tab.active {
+      background: var(--crimson);
+      color: var(--text);
+      border-color: var(--crimson);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .poster {
+      position: relative;
+      aspect-ratio: 3 / 4.2;
+      background: linear-gradient(110deg, #1e1e1e 25%, #282828 45%, #1e1e1e 65%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    .badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 3px;
+      color: #EDEDED;
+      background: rgba(229, 9, 20, 0.88);
+    }
+    .badge.tv { background: #359FED; }
+    .badge.movie { background: #14864D; }
+    .card-meta {
+      padding: 8px;
+    }
+    .line {
+      height: 11px;
+      border-radius: 3px;
+      background: #282828;
+      margin-bottom: 6px;
+    }
+    .line.short {
+      width: 65%;
+      height: 9px;
+      margin-bottom: 0;
+      background: #222;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>Ani<span>Suge</span></div>
+    </div>
+    <div class="header-actions">
+      <div class="pill"></div>
+      <div class="pill"></div>
+    </div>
+  </header>
+  <main>
+    <div class="section-head">
+      <div class="section-title">Recently Updated</div>
+      <div class="tabs">
+        <div class="tab active">All</div>
+        <div class="tab">Sub</div>
+        <div class="tab">Dub</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="poster"><span class="badge tv">TV</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge tv">TV</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge movie">MOVIE</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge tv">TV</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge">ONA</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge tv">TV</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge tv">TV</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge movie">MOVIE</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+      <div class="card"><div class="poster"><span class="badge tv">TV</span></div><div class="card-meta"><div class="line"></div><div class="line short"></div></div></div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="anisuge_bg">#FF121215</color>
+    <color name="anisuge_surface">#FF1E1E1E</color>
+    <color name="anisuge_border">#FF383838</color>
+    <color name="anisuge_crimson">#FFE50914</color>
+    <color name="anisuge_crimson_bright">#FFF6212B</color>
+    <color name="anisuge_text">#FFF5F5F5</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
