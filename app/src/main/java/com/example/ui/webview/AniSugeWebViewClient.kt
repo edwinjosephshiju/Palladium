@@ -15,18 +15,26 @@ class AniSugeWebViewClient(
     private val filterEngine: UbolFilterEngine,
     private val pageCacheManager: PageCacheManager,
     private val isTextLockEnabled: () -> Boolean,
+    private val appHost: String? = null,
     private val onProgressOrLoadStart: (url: String) -> Unit = {},
     private val onLivePageReady: (url: String, webView: WebView) -> Unit = { _, _ -> },
     private val onMainFrameError: () -> Unit = {},
     private val onPromptExternalLink: (url: String) -> Unit = {},
-    private val onUrlChanged: (url: String) -> Unit = {}
+    private val onUrlChanged: (url: String) -> Unit = {},
+    private val onPageFinishedForSnapshot: (url: String, webView: WebView) -> Unit = { _, _ -> }
 ) : WebViewClient() {
 
     @Volatile
-    private var currentMainFrameHost: String = "anisuge.tv"
+    private var effectiveAppHost: String? = appHost?.takeIf { it.isNotBlank() }
+
+    @Volatile
+    private var currentMainFrameHost: String = appHost?.takeIf { it.isNotBlank() } ?: "anisuge.tv"
 
     @Volatile
     private var hasMainFrameError: Boolean = false
+
+    @Volatile
+    private var hasCommittedFirstPage: Boolean = false
 
     override fun shouldInterceptRequest(
         view: WebView?,
@@ -34,6 +42,7 @@ class AniSugeWebViewClient(
     ): WebResourceResponse? {
         val req = request ?: return null
         val url = req.url?.toString() ?: return null
+        val activeHost = effectiveAppHost ?: currentMainFrameHost
 
         val resourceHint = when {
             req.isForMainFrame -> "main_frame"
@@ -42,19 +51,19 @@ class AniSugeWebViewClient(
             else -> null
         }
 
-        if (filterEngine.shouldBlockRequest(url, currentMainFrameHost, req.isForMainFrame, resourceHint)) {
+        if (filterEngine.shouldBlockRequest(url, currentMainFrameHost, req.isForMainFrame, resourceHint, activeHost)) {
             filterEngine.recordBlocked()
             return filterEngine.createEmptyBlockedResponse()
         }
 
         if (isCachePreview) {
-            // Serve cached static CSS/fonts/images locally while previewing cached snapshot
             pageCacheManager.serveCachedAssetIfPresent(url)?.let { return it }
             return null
         }
 
-        if (pageCacheManager.isCacheableStaticAsset(url)) {
-            pageCacheManager.fetchAndCacheStaticAsset(url, req.requestHeaders)?.let { return it }
+        if (pageCacheManager.isCacheableStaticAsset(url, activeHost)) {
+            pageCacheManager.getOrFetchStaticAsset(url, req.requestHeaders, activeHost)
+                ?.let { return it }
         }
 
         return super.shouldInterceptRequest(view, request)
@@ -67,27 +76,35 @@ class AniSugeWebViewClient(
         val scheme = uri.scheme?.lowercase() ?: return true
 
         if (scheme != "http" && scheme != "https") {
-            // Drop custom scheme redirects (intent://, market://, etc.) from ad traps
             filterEngine.recordBlocked()
             return true
         }
 
-        if (filterEngine.shouldBlockPopupOrRedirect(url)) {
+        val activeHost = effectiveAppHost ?: currentMainFrameHost
+        if (filterEngine.shouldBlockPopupOrRedirect(url, activeHost)) {
             filterEngine.recordBlocked()
             return true
         }
 
-        if (filterEngine.isFirstPartyHost(url) || filterEngine.isInAppAuthHost(url)) {
+        if (filterEngine.isFirstPartyHost(url, activeHost) || filterEngine.isInAppAuthHost(url)) {
             return false
         }
 
-        // Prompt user before opening legitimate external links outside anisuge.tv
+        // Allow legitimate initial launch redirects (e.g., twitter.com -> x.com, gmail.com -> mail.google.com)
+        if (req.isForMainFrame && (!hasCommittedFirstPage || req.isRedirect)) {
+            uri.host?.removePrefix("www.")?.takeIf { it.isNotBlank() }?.let { redirectedHost ->
+                effectiveAppHost = redirectedHost
+                currentMainFrameHost = redirectedHost
+            }
+            return false
+        }
+
+        // Prompt user before opening legitimate external links outside the app host
         if (req.isForMainFrame && req.hasGesture()) {
             onPromptExternalLink(url)
             return true
         }
 
-        // Block unrequested background navigation redirects
         filterEngine.recordBlocked()
         return true
     }
@@ -112,6 +129,7 @@ class AniSugeWebViewClient(
     override fun onPageCommitVisible(view: WebView?, url: String?) {
         super.onPageCommitVisible(view, url)
         if (!isCachePreview && !hasMainFrameError && view != null && url != null) {
+            hasCommittedFirstPage = true
             onLivePageReady(url, view)
         }
     }
@@ -129,7 +147,9 @@ class AniSugeWebViewClient(
             }
         }
         if (!isCachePreview && !hasMainFrameError && view != null && url != null) {
+            hasCommittedFirstPage = true
             onLivePageReady(url, view)
+            onPageFinishedForSnapshot(url, view)
         }
     }
 

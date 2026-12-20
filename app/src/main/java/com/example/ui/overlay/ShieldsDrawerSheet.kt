@@ -1,6 +1,7 @@
 package com.example.ui.overlay
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,11 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,13 +33,13 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.prefs.ALL_UBOL_RULESETS
 import com.example.data.prefs.AppSettingsState
 import com.example.ui.theme.SdsBgDefault
 import com.example.ui.theme.SdsBgSecondary
@@ -61,17 +59,16 @@ fun ShieldsDrawerSheet(
     isBrowsingWebApp: Boolean,
     blockedCount: Int,
     loadedRuleCount: Int,
+    cacheStatsLabel: String,
     settings: AppSettingsState,
-    isUpdatingFilters: Boolean,
     statusMessage: String?,
     onDismiss: () -> Unit,
     onReturnToLauncher: () -> Unit,
     onPinCurrentApp: () -> Unit,
-    onToggleRuleset: (id: String, enabled: Boolean) -> Unit,
+    onOpenUbolDashboard: () -> Unit,
     onToggleTextLock: (Boolean) -> Unit,
     onToggleSensorFullscreen: (Boolean) -> Unit,
     onTogglePip: (Boolean) -> Unit,
-    onUpdateFiltersFromGitHub: () -> Unit,
     onClearPageCache: () -> Unit
 ) {
     if (!visible) return
@@ -124,7 +121,7 @@ fun ShieldsDrawerSheet(
                             color = SdsTextPrimary
                         )
                         Text(
-                            text = stringResource(R.string.shields_subtitle),
+                            text = "${settings.filteringMode.title} mode • $loadedRuleCount rules",
                             style = MaterialTheme.typography.bodyMedium,
                             color = SdsTextSecondary
                         )
@@ -196,7 +193,7 @@ fun ShieldsDrawerSheet(
                 }
             }
 
-            // Live Blocked Counter Card (Figma SDS secondary surface)
+            // Live Blocked Counter Card
             Surface(
                 color = SdsBgSecondary,
                 shape = RoundedCornerShape(12.dp),
@@ -227,7 +224,7 @@ fun ShieldsDrawerSheet(
                         border = BorderStroke(1.dp, SdsBorderDefault)
                     ) {
                         Text(
-                            text = "$loadedRuleCount rules active",
+                            text = cacheStatsLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = SdsTextPrimary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -236,65 +233,55 @@ fun ShieldsDrawerSheet(
                 }
             }
 
-            // Action Buttons: GitHub Filter Update + Clear Page Cache
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Button(
-                    onClick = onUpdateFiltersFromGitHub,
-                    enabled = !isUpdatingFilters,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SdsBrandPrimary,
-                        contentColor = SdsBrandOnPrimary
-                    ),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .testTag("shields_update_filters_button")
-                ) {
-                    if (isUpdatingFilters) {
-                        CircularProgressIndicator(
-                            color = SdsBrandOnPrimary,
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
+            // Open uBlock Origin Lite Dashboard Button
+            Surface(
+                color = SdsBgSecondary,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, SdsSlateAccent.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable {
+                        onDismiss()
+                        onOpenUbolDashboard()
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(
-                            if (isUpdatingFilters) R.string.shields_updating_filters else R.string.shields_update_filters
-                        ),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = onClearPageCache,
-                    border = BorderStroke(1.dp, SdsBorderDefault),
-                    shape = RoundedCornerShape(10.dp),
+                    .testTag("shields_open_ubol_settings_button")
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier
-                        .height(48.dp)
-                        .testTag("shields_clear_cache_button")
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_sliders),
+                            contentDescription = null,
+                            tint = SdsSlateAccent,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.ubol_settings_button),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = SdsTextPrimary
+                            )
+                            Text(
+                                text = stringResource(R.string.ubol_settings_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = SdsTextSecondary
+                            )
+                        }
+                    }
                     Icon(
-                        painter = painterResource(R.drawable.ic_trash),
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = SdsTextPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.shields_clear_cache),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = SdsTextPrimary
+                        tint = SdsTextSecondary
                     )
                 }
             }
@@ -342,22 +329,26 @@ fun ShieldsDrawerSheet(
                 testTag = "toggle_pip_mode"
             )
 
-            HorizontalDivider(color = SdsBorderDefault.copy(alpha = 0.5f))
-
-            Text(
-                text = "uBlock Origin Lite Filter Lists",
-                style = MaterialTheme.typography.titleMedium,
-                color = SdsTextPrimary
-            )
-
-            ALL_UBOL_RULESETS.forEach { descriptor ->
-                ShieldToggleRow(
-                    iconRes = null,
-                    title = descriptor.title,
-                    subtitle = descriptor.description,
-                    checked = settings.enabledRulesets[descriptor.id] == true,
-                    onCheckedChange = { checked -> onToggleRuleset(descriptor.id, checked) },
-                    testTag = "toggle_ruleset_${descriptor.id}"
+            OutlinedButton(
+                onClick = onClearPageCache,
+                border = BorderStroke(1.dp, SdsBorderDefault),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("shields_clear_cache_button")
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_trash),
+                    contentDescription = null,
+                    tint = SdsTextPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "${stringResource(R.string.shields_clear_cache)} ($cacheStatsLabel)",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SdsTextPrimary
                 )
             }
         }

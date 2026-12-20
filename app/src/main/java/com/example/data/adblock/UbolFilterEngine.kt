@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.webkit.WebResourceResponse
 import com.example.data.prefs.ALL_UBOL_RULESETS
+import com.example.data.prefs.UbolFilteringMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -67,6 +68,63 @@ class UbolFilterEngine(private val context: Context) {
 
     @Volatile
     var activeAppHost: String? = "anisuge.tv"
+
+    @Volatile
+    private var filteringMode: UbolFilteringMode = UbolFilteringMode.COMPLETE
+
+    @Volatile
+    private var trustedHosts: Set<String> = emptySet()
+
+    @Volatile
+    private var customBlockedDomains: Set<String> = emptySet()
+
+    @Volatile
+    private var customAllowedDomains: Set<String> = emptySet()
+
+    @Volatile
+    private var customCosmeticSelectors: List<String> = emptyList()
+
+    fun applyDashboardConfig(
+        mode: UbolFilteringMode,
+        trusted: Set<String>,
+        customRulesText: String
+    ) {
+        filteringMode = mode
+        trustedHosts = trusted.map { it.trim().lowercase().removePrefix("www.") }
+            .filter { it.isNotBlank() }
+            .toSet()
+
+        val blocked = HashSet<String>()
+        val allowed = HashSet<String>()
+        val cosmetics = ArrayList<String>()
+
+        customRulesText.lineSequence().forEach { rawLine ->
+            val line = rawLine.trim()
+            if (line.isEmpty() || line.startsWith("!") || line.startsWith("# ")) return@forEach
+            when {
+                line.startsWith("##") -> {
+                    val sel = line.removePrefix("##").trim()
+                    if (sel.isNotEmpty() && sel.length < 200) {
+                        cosmetics.add(sel)
+                    }
+                }
+                line.startsWith("@@||") -> {
+                    val dom = line.removePrefix("@@||").substringBefore('^').substringBefore('/').trim().lowercase()
+                    if (dom.contains('.')) allowed.add(dom)
+                }
+                line.startsWith("||") -> {
+                    val dom = line.removePrefix("||").substringBefore('^').substringBefore('/').trim().lowercase()
+                    if (dom.contains('.')) blocked.add(dom)
+                }
+                line.contains('.') && !line.contains(' ') -> {
+                    blocked.add(line.lowercase())
+                }
+            }
+        }
+        customBlockedDomains = blocked
+        customAllowedDomains = allowed
+        customCosmeticSelectors = cosmetics
+    }
 
     suspend fun reloadRulesets(enabledMap: Map<String, Boolean>) = withContext(Dispatchers.Default) {
         enabledRulesets = enabledMap
@@ -168,24 +226,37 @@ class UbolFilterEngine(private val context: Context) {
         url: String,
         initiatorHost: String?,
         isMainFrame: Boolean,
-        resourceTypeHint: String? = null
+        resourceTypeHint: String? = null,
+        extraFirstPartyHost: String? = null
     ): Boolean {
         val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
         val scheme = uri.scheme?.lowercase() ?: return false
         if (scheme != "http" && scheme != "https") return false
 
+        if (filteringMode == UbolFilteringMode.NO_FILTERING) return false
+
         val host = uri.host?.lowercase() ?: return false
+        val lowerInit = initiatorHost?.lowercase()
+
+        // Respect user's Trusted Sites allowlist (both target and initiator site)
+        if (matchesAnyDomain(host, trustedHosts)) return false
+        if (lowerInit != null && matchesAnyDomain(lowerInit, trustedHosts)) return false
+
         val index = activeIndex
 
-        // Never block core first-party anisuge.tv or OAuth/CAPTCHA authentication flows
-        val isFirstParty = matchesAnyDomain(host, firstPartyHosts)
+        // Never block core first-party anisuge.tv, the scoped web app host, or OAuth/CAPTCHA authentication flows
+        val scopedHost = extraFirstPartyHost?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotBlank() }
+        val isFirstParty = matchesAnyDomain(host, firstPartyHosts) ||
+            (scopedHost != null && matchesDomain(host, scopedHost))
         if (isFirstParty && isMainFrame) return false
         if (matchesAnyDomain(host, authAndChallengeHosts)) return false
+
+        if (matchesAnyDomain(host, customAllowedDomains)) return false
+        if (matchesAnyDomain(host, customBlockedDomains)) return true
 
         if (matchesAnyDomain(host, index.allowedDomains)) return false
 
         val lowerUrl = url.lowercase()
-        val lowerInit = initiatorHost?.lowercase()
 
         for (rule in index.urlRules) {
             if (rule.resourceTypes.isNotEmpty() && resourceTypeHint != null) {
@@ -222,20 +293,29 @@ class UbolFilterEngine(private val context: Context) {
         return false
     }
 
-    fun shouldBlockPopupOrRedirect(targetUrl: String): Boolean {
+    fun shouldBlockPopupOrRedirect(
+        targetUrl: String,
+        extraFirstPartyHost: String? = null
+    ): Boolean {
         val uri = runCatching { Uri.parse(targetUrl) }.getOrNull() ?: return true
-        val host = uri.host?.lowercase() ?: return true
-        if (matchesAnyDomain(host, firstPartyHosts)) return false
-        if (shouldBlockRequest(targetUrl, "anisuge.tv", isMainFrame = false, resourceTypeHint = "sub_frame")) {
+        if (uri.host.isNullOrBlank()) return true
+        if (isFirstPartyHost(targetUrl, extraFirstPartyHost)) return false
+        val initHost = extraFirstPartyHost?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotBlank() }
+            ?: activeAppHost?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotBlank() }
+            ?: "anisuge.tv"
+        if (shouldBlockRequest(targetUrl, initHost, isMainFrame = false, resourceTypeHint = "sub_frame", extraFirstPartyHost = extraFirstPartyHost)) {
             return true
         }
         return false
     }
 
-    fun isFirstPartyHost(url: String): Boolean {
+    fun isFirstPartyHost(url: String, extraFirstPartyHost: String? = null): Boolean {
         val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull() ?: return false
         if (matchesAnyDomain(host, firstPartyHosts)) return true
-        val active = activeAppHost?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotBlank() }
+        val active = (extraFirstPartyHost ?: activeAppHost)
+            ?.lowercase()
+            ?.removePrefix("www.")
+            ?.takeIf { it.isNotBlank() }
         return active != null && matchesDomain(host, active)
     }
 
@@ -260,12 +340,19 @@ class UbolFilterEngine(private val context: Context) {
     }
 
     fun getCosmeticCss(): String {
+        if (filteringMode == UbolFilteringMode.NO_FILTERING || filteringMode == UbolFilteringMode.BASIC) {
+            return ""
+        }
         val overlaysEnabled = enabledRulesets["annoyances-overlays"] == true
         val cookiesEnabled = enabledRulesets["annoyances-cookies"] == true
         val widgetsEnabled = enabledRulesets["annoyances-widgets"] == true
         val customEnabled = enabledRulesets["anisuge-custom"] == true
 
         val sb = StringBuilder()
+        if (customCosmeticSelectors.isNotEmpty()) {
+            sb.append(customCosmeticSelectors.joinToString(", "))
+            sb.append(" { display: none !important; visibility: hidden !important; }\n")
+        }
         if (customEnabled || enabledRulesets["default"] == true) {
             sb.append(
                 """

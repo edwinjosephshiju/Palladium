@@ -40,4 +40,8 @@
     <string name="shortcut_unsupported">Your launcher does not support pinned shortcuts</string>
     <string name="error_invalid_url">Enter a valid website URL</string>
     <string name="error_empty_name">Enter a name for this shortcut</string>
+    <string name="ubol_settings_button">Open uBOL Dashboard</string>
+    <string name="ubol_settings_subtitle">Settings, filter lists, trusted sites &amp; custom rules</string>
+    <string name="ubol_settings_title">uBlock Origin Lite</string>
+    <string name="cd_back_shields">Back to Shields</string>
 </resources>

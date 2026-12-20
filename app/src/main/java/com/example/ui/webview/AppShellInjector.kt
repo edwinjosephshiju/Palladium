@@ -78,6 +78,8 @@ input, textarea, [contenteditable="true"], [contenteditable="true"] *, [role="te
 
   var uxCss = $uxCssQuoted;
   var cosmeticCss = $cosmeticQuoted;
+  window.__anisugeUxCss = uxCss;
+  window.__anisugeCosmeticCss = cosmeticCss;
   ensureStyle('anisuge-native-ux', uxCss);
   ensureStyle('ubol-cosmetic', cosmeticCss);
 
@@ -121,11 +123,11 @@ input, textarea, [contenteditable="true"], [contenteditable="true"] *, [role="te
 
   if (!window.__anisugeObserver && document.documentElement) {
     window.__anisugeObserver = new MutationObserver(function() {
-      if (window.__anisugeTextLockEnabled && !document.getElementById('anisuge-native-ux')) {
-        ensureStyle('anisuge-native-ux', uxCss);
+      if (window.__anisugeTextLockEnabled && window.__anisugeUxCss && !document.getElementById('anisuge-native-ux')) {
+        ensureStyle('anisuge-native-ux', window.__anisugeUxCss);
       }
-      if (cosmeticCss && !document.getElementById('ubol-cosmetic')) {
-        ensureStyle('ubol-cosmetic', cosmeticCss);
+      if (window.__anisugeCosmeticCss && !document.getElementById('ubol-cosmetic')) {
+        ensureStyle('ubol-cosmetic', window.__anisugeCosmeticCss);
       }
     });
     window.__anisugeObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -157,10 +159,9 @@ input, textarea, [contenteditable="true"], [contenteditable="true"] *, [role="te
   try {
     var clone = document.documentElement.cloneNode(true);
     var removeSelectors = [
-      'script[src*="nekostream"]',
-      'script[src*="statlytic"]',
-      'script[src*="cloudflareinsights"]',
-      'script[src*="sharethis"]',
+      'script',
+      'noscript',
+      'iframe',
       'style#anisuge-native-ux',
       'style#ubol-cosmetic'
     ];

@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_palladium_foreground_1797774188449"
+        android:drawable="@drawable/ic_palladium_logo"
         android:gravity="center" />
 </layer-list>

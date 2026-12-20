@@ -41,7 +41,7 @@ class AppWebView @JvmOverloads constructor(
     private var p1StartY = 0f
 
     init {
-        setBackgroundColor(0xFF161616.toInt())
+        setBackgroundColor(0xFF121215.toInt())
         isFocusable = true
         isFocusableInTouchMode = true
         isLongClickable = false

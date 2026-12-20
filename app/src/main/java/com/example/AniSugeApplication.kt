@@ -29,7 +29,8 @@ class AniSugeApplication : Application() {
                 override fun shouldInterceptRequest(request: WebResourceRequest?): WebResourceResponse? {
                     val req = request ?: return null
                     val url = req.url?.toString() ?: return null
-                    if (container.filterEngine.shouldBlockRequest(url, "anisuge.tv", req.isForMainFrame)) {
+                    val reqHost = req.url?.host?.removePrefix("www.") ?: "anisuge.tv"
+                    if (container.filterEngine.shouldBlockRequest(url, reqHost, req.isForMainFrame, null, reqHost)) {
                         container.filterEngine.recordBlocked()
                         return container.filterEngine.createEmptyBlockedResponse()
                     }

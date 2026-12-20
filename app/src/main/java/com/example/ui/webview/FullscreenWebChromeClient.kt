@@ -23,6 +23,7 @@ class FullscreenWebChromeClient(
     private val mainWebView: WebView,
     private val fullscreenContainer: FrameLayout,
     private val filterEngine: UbolFilterEngine,
+    private val appHost: String? = null,
     private val onProgressChangedCallback: (Int) -> Unit,
     private val onFullscreenChanged: (Boolean) -> Unit,
     private val onLaunchFileChooser: (acceptTypes: Array<String>, callback: ValueCallback<Array<Uri>>) -> Unit,
@@ -153,11 +154,11 @@ class FullscreenWebChromeClient(
         val candidateUrl = hit.extra
 
         if (!candidateUrl.isNullOrBlank()) {
-            if (filterEngine.shouldBlockPopupOrRedirect(candidateUrl)) {
+            if (filterEngine.shouldBlockPopupOrRedirect(candidateUrl, appHost)) {
                 filterEngine.recordBlocked()
                 return false
             }
-            if (filterEngine.isFirstPartyHost(candidateUrl) || filterEngine.isInAppAuthHost(candidateUrl)) {
+            if (filterEngine.isFirstPartyHost(candidateUrl, appHost) || filterEngine.isInAppAuthHost(candidateUrl)) {
                 sourceWebView.loadUrl(candidateUrl)
                 return false
             }

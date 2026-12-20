@@ -1,7 +1,6 @@
 package com.example.util
 
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -11,7 +10,7 @@ import android.graphics.Typeface
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.example.MainActivity
+import com.example.WebAppActivity
 import com.example.data.model.WebAppEntry
 
 object ShortcutHelper {
@@ -19,6 +18,7 @@ object ShortcutHelper {
     const val EXTRA_SHORTCUT_URL = "palladium_shortcut_url"
     const val EXTRA_SHORTCUT_ID = "palladium_shortcut_id"
     const val EXTRA_SHORTCUT_NAME = "palladium_shortcut_name"
+    const val EXTRA_ACCENT_HEX = "palladium_shortcut_accent"
 
     fun isPinSupported(context: Context): Boolean {
         return ShortcutManagerCompat.isRequestPinShortcutSupported(context)
@@ -33,13 +33,7 @@ object ShortcutHelper {
             return false
         }
 
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
-            action = Intent.ACTION_VIEW
-            putExtra(EXTRA_SHORTCUT_URL, entry.url)
-            putExtra(EXTRA_SHORTCUT_ID, entry.id)
-            putExtra(EXTRA_SHORTCUT_NAME, entry.name)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
+        val launchIntent = WebAppActivity.createLaunchIntent(context, entry)
 
         val iconBitmap = buildShortcutIconBitmap(entry, favicon)
         val shortcut = ShortcutInfoCompat.Builder(context, "webapp_${entry.id}")
